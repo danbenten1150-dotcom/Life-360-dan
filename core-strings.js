@@ -1,5 +1,7 @@
 // [English, Thai]. {x} are placeholders. Keep both columns in sync (tests check coverage).
 export const STRINGS = {
+  clear_tx: ['Delete all income & expense records', 'ลบรายรับรายจ่ายทั้งหมด'], clear_tx_confirm: ['Tap again to delete {n} records (accounts, categories and budgets stay)', 'แตะอีกครั้งเพื่อลบ {n} รายการ (บัญชี หมวด และงบยังอยู่)'],
+  cleared_tx: ['Deleted {n} records', 'ลบแล้ว {n} รายการ'], nothing_to_clear: ['No records to delete', 'ไม่มีรายการให้ลบ'],
   sync_title: ['Sync iPhone ↔ iPad', 'ซิงก์ iPhone ↔ iPad'], sync_off: ['Off', 'ปิดอยู่'], sync_error: ["Couldn't sync", 'ซิงก์ไม่สำเร็จ'], sync_running: ['Syncing…', 'กำลังซิงก์…'], sync_offline: ['Offline – will sync later', 'ออฟไลน์ จะซิงก์ทีหลัง'],
   sync_pending: ['{n} changes waiting to upload', 'รอส่งขึ้น {n} รายการ'], sync_now: ['Sync now', 'ซิงก์ตอนนี้'], sync_add_device: ['Add another device', 'เพิ่มอีกเครื่อง'],
   sync_add_1: ['Tap “Copy connection code” below.', 'กด “คัดลอกรหัสเชื่อมต่อ” ด้านล่าง'], sync_add_2: ['On the other device open LIFE360 → Settings → Sync.', 'ที่อีกเครื่อง เปิด LIFE360 → ตั้งค่า → ซิงก์'], sync_add_3: ['Paste the code and tap “Connect this device”. (Apple devices share the clipboard.)', 'วางรหัส แล้วกด “เชื่อมเครื่องนี้” (iPhone กับ iPad คัดลอก-วางข้ามเครื่องได้เลย)'],

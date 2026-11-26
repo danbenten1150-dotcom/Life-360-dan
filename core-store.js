@@ -141,5 +141,10 @@ export class Store {
     await this.init();
     this.emit();
   }
-  async wipe() { await this.adapter.clear(); for (const c of COLS) this.s[c] = []; this.s.settings = { ...DEFAULT_SETTINGS }; await this.init(); this.emit(); }
+  /** Delete every record of one collection (synced to other devices like any other delete). */
+  async clearCollection(col) { const ids = this.s[col].map(x => x.id); if (ids.length) await this.removeMany(col, ids); return ids.length; }
+  async wipe() {
+    // tell other devices too (built-in categories stay everywhere; settings are kept on the server)
+    if (this.onChange) for (const c of COLS) if (c !== 'settings') { const ids = this.s[c].filter(x => !(c === 'categories' && x.builtin)).map(x => x.id); if (ids.length) this.onChange(c, null, ids); }
+    await this.adapter.clear(); for (const c of COLS) this.s[c] = []; this.s.settings = { ...DEFAULT_SETTINGS }; await this.init(); this.emit(); }
 }

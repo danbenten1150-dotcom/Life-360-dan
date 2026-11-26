@@ -14,8 +14,9 @@ const segSet = (key, opts, cur) => html`<div class="seg sm">${opts.map(([v, l]) 
 const tog = (key, label, on) => html`<label class="toggle"><input type="checkbox" ${on ? 'checked' : ''} data-on-change="setToggle" data-k="${key}"><span>${label}</span></label>`;
 let resetArmed = false;
 
+let clearArmed = false;
 export function openSettings() {
-  resetArmed = false;
+  resetArmed = false; clearArmed = false;
   openSheet('settings', { render: () => {
     const s = settings(), S = st(), kind = ctx.adapterKind, status = ctx.store.status;
     const nav = (act, ico, color, label, value = '') => html`<button class="srow" data-act="${act}"><span class="sico" style="--ic:${color}">${ico}</span><span class="srow-l">${label}</span><span class="srow-v">${value}</span><span class="chev">›</span></button>`;
@@ -45,6 +46,7 @@ export function openSettings() {
         ${nav('exportBackup', '💾', 'var(--c7)', t('export_backup'))}
         <label class="srow filebtn"><span class="sico" style="--ic:var(--c4)">♻︎</span><span class="srow-l">${t('restore_backup')}</span><span class="chev">›</span><input type="file" accept=".json,application/json" data-on-change="restoreBackup" hidden></label></div>
       <p class="note">${kind === 'indexeddb' ? t('store_local') : kind === 'claude-db' ? t('store_cloud') : t('store_memory')} · ${status === 'error' ? '⚠ ' + t('save_error') : status === 'saving' ? t('saving') : '✓ ' + t('saved')} · ${t('transactions_n', { n: S.transactions.length })}</p>
+      <button class="btn wide danger" data-act="clearTx">${clearArmed ? t('clear_tx_confirm', { n: S.transactions.length }) : '🗑 ' + t('clear_tx')}</button>
       <button class="btn wide danger" data-act="resetData">${resetArmed ? t('reset_confirm') : t('reset_data')}</button>
       <div class="sub-h"><span>${t('about')}</span></div><p class="note">${t('about_text')}</p>
       <ol class="roadmap">${['nutrition', 'fitness', 'golf', 'vehicle', 'university', 'habits', 'ai', 'wrapped', 'widgets'].map(k => html`<li>${t('road_' + k)}</li>`)}</ol>`;
@@ -61,6 +63,7 @@ export const settingsHandlers = {
   exportAllCsv: () => saveFile(`life360-all-${today()}.csv`, 'text/csv', toCSV(exportTxRows(st(), E.filterTx(st(), {}), settings().lang))),
   exportBackup: () => saveFile(`life360-backup-${today()}.json`, 'application/json', JSON.stringify(ctx.store.exportJSON())),
   restoreBackup: async el => { const f = el.files[0]; if (!f) return; try { await ctx.store.importJSON(JSON.parse(await f.text()), 'merge'); applyAndSave({}); toast(t('restored')); } catch (e) { toast(t('restore_failed'), { level: 'bad' }); } },
+  clearTx: async () => { if (!st().transactions.length) return toast(t('nothing_to_clear')); if (!clearArmed) { clearArmed = true; refreshSheet('settings'); setTimeout(() => { clearArmed = false; }, 5000); return; } clearArmed = false; const n = await ctx.store.clearCollection('transactions'); toast(t('cleared_tx', { n })); refreshSheet('settings'); },
   resetData: async () => { if (!resetArmed) { resetArmed = true; refreshSheet('settings'); setTimeout(() => { resetArmed = false; }, 5000); return; } await ctx.store.wipe(); closeSheet('settings'); applyAndSave({}); openOnboarding(); },
 };
 export function applySettings() {
