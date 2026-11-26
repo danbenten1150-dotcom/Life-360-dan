@@ -113,10 +113,25 @@ export class Store {
       if (col === 'settings') { this.s.settings = { ...this.s.settings, ...r }; continue; }
       const i = this.s[col].findIndex(x => x.id === r.id); if (i >= 0) this.s[col][i] = r; else this.s[col].push(r);
     }
-    const p = this.adapter.put(col, col === 'settings' ? [this.s.settings] : recs); this.emit(); return p.catch(e => { this.status = 'error'; this.error = e; this.emit(); });
+    const out = col === 'settings' ? [this.s.settings] : recs;
+    if (!this._remote) this.onChange?.(col, out, null);
+    const p = this.adapter.put(col, out); this.emit(); return p.catch(e => { this.status = 'error'; this.error = e; this.emit(); });
   }
-  remove(col, id) { this.s[col] = this.s[col].filter(x => x.id !== id); const p = this.adapter.del(col, [id]); this.emit(); return p; }
-  removeMany(col, ids) { const set = new Set(ids); this.s[col] = this.s[col].filter(x => !set.has(x.id)); const p = this.adapter.del(col, ids); this.emit(); return p; }
+  remove(col, id) { return this.removeMany(col, [id]); }
+  removeMany(col, ids) { if (!this._remote) this.onChange?.(col, null, ids); const set = new Set(ids); this.s[col] = this.s[col].filter(x => !set.has(x.id)); const p = this.adapter.del(col, ids); this.emit(); return p; }
+  /** Apply records that came from another device: no timestamp bump, no echo back to the sync queue. */
+  async applyRemote(col, recs, delIds) {
+    this._remote = true;
+    try {
+      if (delIds?.length) { const set = new Set(delIds); this.s[col] = this.s[col].filter(x => !set.has(x.id)); await this.adapter.del(col, delIds); }
+      if (recs?.length) {
+        if (col === 'settings') this.s.settings = { ...this.s.settings, ...recs[recs.length - 1], id: 'main' };
+        else for (const r of recs) { const i = this.s[col].findIndex(x => x.id === r.id); if (i >= 0) this.s[col][i] = r; else this.s[col].push(r); }
+        await this.adapter.put(col, col === 'settings' ? [this.s.settings] : recs);
+      }
+    } finally { this._remote = false; }
+    this.emit();
+  }
   setting(patch) { return this.put('settings', { ...this.s.settings, ...patch, id: 'main' }); }
   exportJSON() { const o = { app: 'LIFE360', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString() }; for (const c of COLS) o[c] = c === 'settings' ? [this.s.settings] : this.s[c]; return o; }
   async importJSON(o, mode = 'merge') {

@@ -13,6 +13,8 @@ import { openQuickAdd, handlers as qaHandlers } from './ui-quickadd.js';
 import * as SH from './ui-sheets.js';
 import * as ST from './ui-settings.js';
 import * as LK from './ui-appearance.js';
+import * as SY from './ui-syncui.js';
+import { Sync } from './core-sync.js';
 
 const TABS = [['today', 'tab_today', '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'], ['calendar', 'tab_calendar', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'], ['money', 'tab_money', '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/>'], ['life', 'tab_life', '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>']];
 const icon = p => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -42,7 +44,7 @@ const drillFor = (title, filter) => SH.openDrill(title, filter);
 const rangeTitle = (r) => dateRangeLabel(r.from, r.to);
 const handlers = {
   ...qaHandlers, ...SH.txHandlers, ...SH.acctHandlers, ...SH.xferHandlers, ...SH.budgetHandlers, ...SH.goalHandlers, ...SH.recHandlers, ...SH.planHandlers, ...SH.actHandlers,
-  ...ST.settingsHandlers, ...LK.lookHandlers, ...ST.catHandlers, ...ST.importHandlers, ...ST.onbHandlers,
+  ...ST.settingsHandlers, ...LK.lookHandlers, ...SY.syncHandlers, ...ST.catHandlers, ...ST.importHandlers, ...ST.onbHandlers,
   closeSheet: el => closeSheet(el.dataset.id),
   goTab: el => go(el.dataset.id),
   goMoney: () => go('money', 'overview'), goBudgets: () => go('money', 'budgets'), goAccounts: () => go('money', 'accounts'),
@@ -89,6 +91,14 @@ async function boot() {
   const adapter = await openAdapter({ noClaude: params.get('local') === '1', forceMemory: params.get('mem') === '1', dbName: params.get('db') || undefined });
   const store = new Store(adapter); await store.init();
   ctx.store = store; ctx.adapterKind = adapter.kind;
+  // Sync between the user's own devices (installed PWA only; the Claude-hosted page already syncs through Claude).
+  if (adapter.kind !== 'claude-db') {
+    const sync = ctx.sync = new Sync(store);
+    sync.onState = () => { if ($('[data-sheet=sync]')) refreshSheet('sync'); if ($('[data-sheet=settings]')) refreshSheet('settings'); };
+    const kick = () => { if (!document.hidden) sync.run(); };
+    setTimeout(kick, 300); setInterval(kick, 45000); addEventListener('online', kick); addEventListener('focus', kick);
+    document.addEventListener('visibilitychange', kick);
+  }
   if (params.get('lang')) await store.setting({ lang: params.get('lang') });
   ST.applySettings(); bindEvents(document);
   ctx.ui.tab = settings().startTab || 'today';

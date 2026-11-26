@@ -7,6 +7,7 @@ import { parseCSV, csvToDrafts, importDrafts, toCSV, exportTxRows } from './core
 import { SUGGESTED_ACCOUNTS } from './core-data.js';
 import { saveFile } from './ui-sheets.js';
 import { avatar, applyLook, watchSystemTheme } from './ui-appearance.js';
+import { syncLabel } from './ui-syncui.js';
 
 const head = (title, id) => html`<div class="sh-head"><h2>${title}</h2><button class="icon-btn" data-act="closeSheet" data-id="${id}" aria-label="${t('close')}">✕</button></div>`;
 const segSet = (key, opts, cur) => html`<div class="seg sm">${opts.map(([v, l]) => html`<button class="${String(cur) === String(v) ? 'on' : ''}" data-act="setSetting" data-k="${key}" data-v="${v}">${l}</button>`)}</div>`;
@@ -24,6 +25,7 @@ export function openSettings() {
     return html`${head(t('settings'), 'settings')}
       <button class="prof-card" data-act="openProfile">${avatar(64)}<span class="row-m"><b>${s.name || t('add_your_name')}</b><small>${t('edit_profile')}</small></span><span class="chev">›</span></button>
 
+      ${ctx.sync ? html`<div class="group">${nav('openSync', '🔄', 'var(--c3)', t('sync_title'), syncLabel())}</div>` : ''}
       <div class="group">${nav('openAppearance', '🎨', 'var(--c7)', t('appearance_title'), look)}
         ${line('🔠', 'var(--c1)', t('language'), segSet('lang', [['th', 'ไทย'], ['en', 'EN']], s.lang))}
         ${s.lang === 'th' ? line('📅', 'var(--c2)', t('buddhist_year'), sw('buddhist', s.buddhist)) : ''}</div>
