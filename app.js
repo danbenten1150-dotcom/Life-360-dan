@@ -111,7 +111,12 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { const n = runRecurring(store, today()); render(); } else adapter.flush?.(); });
   window.addEventListener('pagehide', () => adapter.flush?.());
   try { navigator.storage?.persist?.(); } catch { }
-  if ('serviceWorker' in navigator && !globalThis.claude && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator && !globalThis.claude && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    // Updates: always check for a new sw.js, and when a new version takes over, reload once into it (data lives in IndexedDB, so nothing is lost).
+    const had = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => { document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => { }); }); }).catch(() => { });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || reloaded) return; const go = () => { if (reloaded) return; reloaded = true; location.reload(); }; if (!document.querySelector('.sheet')) go(); else document.addEventListener('visibilitychange', go, { once: true }); });
+  }
   window.__life360 = { store, ctx, render, openQuickAdd, drill: drillFor };
   document.documentElement.dataset.ready = '1';
 }
