@@ -1,5 +1,7 @@
 // [English, Thai]. {x} are placeholders. Keep both columns in sync (tests check coverage).
 export const STRINGS = {
+  viewing_business: ['Showing business only', 'กำลังดูเฉพาะธุรกิจ'], viewing_personal: ['Showing personal only', 'กำลังดูเฉพาะส่วนตัว'], show_all: ['Show all', 'ดูทั้งหมด'],
+  scope_hidden: ['{n} records this month are in the other view – tap to show all', 'มีอีก {n} รายการเดือนนี้ที่ไม่ได้แสดง แตะเพื่อดูทั้งหมด'],
   clear_tx: ['Delete all income & expense records', 'ลบรายรับรายจ่ายทั้งหมด'], clear_tx_confirm: ['Tap again to delete {n} records (accounts, categories and budgets stay)', 'แตะอีกครั้งเพื่อลบ {n} รายการ (บัญชี หมวด และงบยังอยู่)'],
   cleared_tx: ['Deleted {n} records', 'ลบแล้ว {n} รายการ'], nothing_to_clear: ['No records to delete', 'ไม่มีรายการให้ลบ'],
   sync_title: ['Sync iPhone ↔ iPad', 'ซิงก์ iPhone ↔ iPad'], sync_off: ['Off', 'ปิดอยู่'], sync_error: ["Couldn't sync", 'ซิงก์ไม่สำเร็จ'], sync_running: ['Syncing…', 'กำลังซิงก์…'], sync_offline: ['Offline – will sync later', 'ออฟไลน์ จะซิงก์ทีหลัง'],

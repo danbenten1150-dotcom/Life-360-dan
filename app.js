@@ -1,7 +1,7 @@
 import { html, raw, act, bindEvents, openSheet, closeSheet, refreshSheet, toast, $, $$ } from './ui-dom.js';
 import { ctx, st, settings, today, scope, uiRange, nowDate } from './ui-ctx.js';
 import { openAdapter, Store } from './core-store.js';
-import { runRecurring, checkBudgetAlerts, toCSV, exportTxRows } from './core-actions.js';
+import { runRecurring, checkBudgetAlerts, toCSV, exportTxRows, repairData } from './core-actions.js';
 import * as E from './core-engine.js';
 import { t, setLang, money, catName, fmtMonth, dateRangeLabel } from './core-i18n.js';
 import { addDays, addMonths, monthStart, monthEnd } from './core-util.js';
@@ -53,6 +53,7 @@ const handlers = {
   moneyTab: el => { ctx.ui.moneyTab = el.dataset.id; render(); },
   setPeriod: el => { ctx.ui.period = el.dataset.id; ctx.ui.offset = 0; render(); },
   periodPrev: () => { ctx.ui.offset--; render(); }, periodNext: () => { ctx.ui.offset = Math.min(0, ctx.ui.offset + 1); render(); },
+  setScope: el => ST.applyAndSave({ scopeView: el.dataset.id }),
   cycleScope: () => ST.applyAndSave({ scopeView: { personal: 'business', business: 'all', all: 'personal' }[scope()] }),
   calMode: el => { ctx.ui.calMode = el.dataset.id; render(); }, calPrev: () => { calNav(-1); render(); }, calNext: () => { calNav(1); render(); },
   calToday: () => { ctx.ui.calDate = today(); render(); }, calPick: el => { ctx.ui.calDate = el.dataset.id; render(); },
@@ -99,6 +100,7 @@ async function boot() {
     setTimeout(kick, 300); setInterval(kick, 45000); addEventListener('online', kick); addEventListener('focus', kick);
     document.addEventListener('visibilitychange', kick);
   }
+  try { repairData(store); } catch (e) { console.warn('repair', e); } // after sync is wired, so fixes reach the other device too
   if (params.get('lang')) await store.setting({ lang: params.get('lang') });
   ST.applySettings(); bindEvents(document);
   ctx.ui.tab = settings().startTab || 'today';

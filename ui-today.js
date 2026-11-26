@@ -43,6 +43,7 @@ export function renderToday() {
   return html`
   <header class="top"><div><p class="eyebrow">${fmtDateLong(td)}</p><h1>${greet}${name ? ' ' + name : ''}</h1></div>
     <div class="top-a"><button class="icon-btn" data-act="toggleHide" aria-label="${t('hide_amounts')}" aria-pressed="${!!settings().hideAmounts}">${settings().hideAmounts ? '🙈' : '👁️'}</button><button class="av-btn" data-act="openSettings" aria-label="${t('settings')}">${avatar(44)}</button></div></header>
+    ${sc !== 'all' ? html`<button class="scope-hint" data-act="setScope" data-id="all">${sc === 'business' ? '💼 ' + t('viewing_business') : '👤 ' + t('viewing_personal')} · ${t('show_all')}</button>` : ''}
   <section class="card hero">
     <div class="hero-l"><p class="lbl">${t('spent_today')}</p><div class="big" data-testid="today-expense">${money(day.txs.length ? day.expense : (hasData ? 0 : null))}</div>
       <div class="pills"><span class="pill">${t('income_today')} <b>${money(day.income)}</b></span><span class="pill">${t('transactions_n', { n: day.txs.filter(x => x.kind !== 'transfer').length })}</span></div></div>

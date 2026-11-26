@@ -111,7 +111,7 @@ export function defaultCategories() {
 }
 export const DEFAULT_SETTINGS = {
   id: 'main', lang: 'th', buddhist: true, hideAmounts: false, weekStart: 1, theme: 'auto', currency: 'THB',
-  scopeView: 'personal', notifyBudgets: true, onboarded: false, name: '', defaultAccountId: null, learned: {}, favorites: [], accent: 'blue', wallpaper: 'none', wallImage: null, wallShow: 0.6, textSize: 'm', avatar: null, avatarEmoji: null, startTab: 'today', schemaVersion: SCHEMA_VERSION,
+  scopeView: 'all', notifyBudgets: true, onboarded: false, name: '', defaultAccountId: null, learned: {}, favorites: [], accent: 'blue', wallpaper: 'none', wallImage: null, wallShow: 0.6, textSize: 'm', avatar: null, avatarEmoji: null, startTab: 'today', schemaVersion: SCHEMA_VERSION,
 };
 export const SUGGESTED_ACCOUNTS = [
   ['bank', 'KBank', 'กสิกรไทย'], ['bank', 'SCB', 'ไทยพาณิชย์'], ['bank', 'Bangkok Bank', 'กรุงเทพ'], ['bank', 'Krungthai', 'กรุงไทย'],

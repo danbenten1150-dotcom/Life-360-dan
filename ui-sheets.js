@@ -72,7 +72,7 @@ export function openAccountEdit(id) {
   const shown = () => (type === 'credit' ? (bal == null ? '' : -bal / 100) : (bal == null ? '' : bal / 100));
   openSheet('acct', { render: () => html`${head(id ? a.name : t('new_account'), 'acct')}
     <div class="form"><label>${t('name')}<input class="inp" data-f="name" value="${a.name}" placeholder="KBank, TrueMoney…" data-testid="acct-name"></label>
-      <label>${t('type')}<select class="inp" data-f="type" data-on-change="acctType">${Object.entries(ACCOUNT_TYPES).map(([k, v]) => raw(opt(k, v.icon + ' ' + v[settings().lang], type))).join('')}</select></label>
+      <label>${t('type')}<select class="inp" data-f="type" data-on-change="acctType">${Object.entries(ACCOUNT_TYPES).map(([k, v]) => raw(opt(k, v.icon + ' ' + v[settings().lang], type)))}</select></label>
       <label>${t('use')}<select class="inp" data-f="scope"><option value="personal" ${a.scope !== 'business' ? 'selected' : ''}>${t('personal')}</option><option value="business" ${a.scope === 'business' ? 'selected' : ''}>${t('business')}</option></select></label>
       <label>${type === 'credit' ? t('amount_owed') : t('current_balance')} (฿)<input class="inp" inputmode="decimal" data-f="balance" value="${shown()}" placeholder="${t('unknown_leave')}" data-testid="acct-balance"></label>
       <p class="note">${id && a.opening != null ? t('balance_adjust_hint') : t('balance_unknown_hint')}</p>
@@ -113,11 +113,11 @@ export function openBudget(id, preset = {}) {
   const b = id ? st().budgets.find(x => x.id === id) : { period: preset.period || 'monthly', scope: settings().scopeView === 'business' ? 'business' : 'personal', categoryId: preset.categoryId || '', amount: 0, thresholds: [50, 75, 90, 100], notify: true, name: '' };
   let period = b.period;
   openSheet('budget', { render: () => html`${head(id ? t('edit_budget') : t('new_budget'), 'budget')}
-    <div class="form"><label>${t('period')}<select class="inp" data-f="period" data-on-change="budgetPeriod">${['daily', 'weekly', 'monthly', 'yearly', 'custom'].map(k => raw(opt(k, t('per_' + k), period))).join('')}</select></label>
+    <div class="form"><label>${t('period')}<select class="inp" data-f="period" data-on-change="budgetPeriod">${['daily', 'weekly', 'monthly', 'yearly', 'custom'].map(k => raw(opt(k, t('per_' + k), period)))}</select></label>
       ${period === 'custom' ? html`<div class="two"><label>${t('from')}<input type="date" class="inp" data-f="start" value="${b.start || today()}"></label><label>${t('to')}<input type="date" class="inp" data-f="end" value="${b.end || today()}"></label></div>` : ''}
       <label>${t('amount')} (฿)<input class="inp big-in" inputmode="decimal" data-f="amount" value="${b.amount ? b.amount / 100 : ''}" data-testid="budget-amount"></label>
       <label>${t('category')}<select class="inp" data-f="categoryId"><option value="">${t('overall')}</option>${catOptions('expense', b.categoryId)}</select></label>
-      <label>${t('use')}<select class="inp" data-f="scope">${['personal', 'business', 'all'].map(k => raw(opt(k, k === 'all' ? t('consolidated') : t(k), b.scope))).join('')}</select></label>
+      <label>${t('use')}<select class="inp" data-f="scope">${['personal', 'business', 'all'].map(k => raw(opt(k, k === 'all' ? t('consolidated') : t(k), b.scope)))}</select></label>
       <label>${t('name')} (${t('optional')})<input class="inp" data-f="name" value="${b.name || ''}"></label>
       <div class="sub-h"><span>${t('notify_at')}</span></div><div class="chips">${[50, 75, 90, 100].map(p => html`<label class="chip tg"><input type="checkbox" data-f="th${p}" ${(b.thresholds || []).includes(p) ? 'checked' : ''}> ${p}%</label>`)}</div>
       <label class="toggle"><input type="checkbox" data-f="notify" ${b.notify !== false ? 'checked' : ''}><span>${t('notify_on')}</span></label></div>
@@ -161,7 +161,7 @@ export function openRecurring(id) {
   openSheet('rec', { render: () => html`${head(id ? t('edit_recurring') : t('new_recurring'), 'rec')}<div class="form"><div class="seg sm">${['expense', 'income'].map(k => html`<button class="${kind === k ? 'on' : ''}" data-act="recKind" data-id="${k}">${t(k)}</button>`)}</div>
     <label>${t('name')}<input class="inp" data-f="note" value="${r.note || ''}" placeholder="Netflix, ${t('rent')}…" data-testid="rec-name"></label><label>${t('amount')} (฿)<input class="inp big-in" inputmode="decimal" data-f="amount" value="${r.amount ? r.amount / 100 : ''}" data-testid="rec-amount"></label>
     <label>${t('category')}<select class="inp" data-f="categoryId">${catOptions(kind, r.categoryId)}</select></label><label>${t('account')}<select class="inp" data-f="accountId">${acctOptions(r.accountId)}</select></label>
-    <label>${t('repeat')}<select class="inp" data-f="freq">${['daily', 'weekly', 'monthly', 'yearly'].map(k => raw(opt(k, t('freq_' + k), r.freq))).join('')}</select></label>
+    <label>${t('repeat')}<select class="inp" data-f="freq">${['daily', 'weekly', 'monthly', 'yearly'].map(k => raw(opt(k, t('freq_' + k), r.freq)))}</select></label>
     <div class="two"><label>${t('start_date')}<input type="date" class="inp" data-f="start" value="${r.start}"></label><label>${t('end_date')} (${t('optional')})<input type="date" class="inp" data-f="end" value="${r.end || ''}"></label></div>
     <label class="toggle"><input type="checkbox" data-f="autoPost" ${r.autoPost ? 'checked' : ''}><span>${t('auto_post')}</span></label><label class="toggle"><input type="checkbox" data-f="paused" ${r.paused ? 'checked' : ''}><span>${t('paused')}</span></label></div>
     ${id ? html`<div class="btn-row"><button class="btn danger" data-act="recDelete" data-id="${id}">${t('delete')}</button></div>` : ''}<button class="btn primary wide" data-act="recSave" data-id="${id || ''}" data-testid="rec-save">${t('save')}</button>` });
@@ -188,7 +188,7 @@ export function openPlan(id, date) {
   let type = base.type, color = base.color || COLORS[0];
   openSheet('plan', { render: () => html`${head(id ? t('edit_plan') : t('new_plan'), 'plan')}<div class="form"><div class="seg sm">${['event', 'task'].map(k => html`<button class="${type === k ? 'on' : ''}" data-act="planType" data-id="${k}">${t(k)}</button>`)}</div>
     <label>${t('title')}<input class="inp big-in" data-f="title" value="${base.title}" data-testid="plan-title"></label>
-    <div class="two"><label>${t('date')}<input type="date" class="inp" data-f="date" value="${base.date}"></label><label>${t('repeat')}<select class="inp" data-f="repeat">${['none', 'daily', 'weekly', 'monthly'].map(k => raw(opt(k, t('rep_' + k), base.repeat || 'none'))).join('')}</select></label></div>
+    <div class="two"><label>${t('date')}<input type="date" class="inp" data-f="date" value="${base.date}"></label><label>${t('repeat')}<select class="inp" data-f="repeat">${['none', 'daily', 'weekly', 'monthly'].map(k => raw(opt(k, t('rep_' + k), base.repeat || 'none')))}</select></label></div>
     <div class="two"><label>${t('start_time')}<input type="time" class="inp" data-f="start" value="${base.start || ''}"></label><label>${t('end_time')}<input type="time" class="inp" data-f="end" value="${base.end || ''}"></label></div>
     <div class="swatches" role="radiogroup" aria-label="${t('color')}">${COLORS.map(c => html`<button class="sw-b ${c === color ? 'on' : ''}" style="background:${c}" data-act="planColor" data-id="${c}" aria-label="${c}"></button>`)}</div>
     <label>${t('note')}<input class="inp" data-f="note" value="${base.note || ''}"></label></div>

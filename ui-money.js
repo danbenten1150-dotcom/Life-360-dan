@@ -12,10 +12,17 @@ const periodLabel = r => ctx.ui.period === 'day' ? fmtDateLong(r.from) : ctx.ui.
 const sectionNav = () => seg([['overview', t('overview')], ['transactions', t('transactions')], ['reports', t('reports')], ['budgets', t('budgets')], ['accounts', t('accounts')]], ctx.ui.moneyTab, 'moneyTab');
 const periodBar = () => { const r = uiRange(); return html`<div class="period"><div class="seg sm">${[['day', t('day')], ['week', t('week')], ['month', t('month')], ['year', t('year')]].map(([k, l]) => html`<button class="${ctx.ui.period === k ? 'on' : ''}" data-act="setPeriod" data-id="${k}">${l}</button>`)}</div>
   <div class="pnav"><button class="icon-btn" data-act="periodPrev" aria-label="${t('previous')}">‹</button><b data-testid="period-label">${periodLabel(r)}</b><button class="icon-btn" data-act="periodNext" aria-label="${t('next')}">›</button></div></div>`; };
+// Which money is shown: everything, personal only, or business only — always visible, never a hidden one-tap toggle.
+export const scopeBar = () => {
+  const sc = scope(), S = st(), m = today().slice(0, 7);
+  const hidden = sc === 'all' ? 0 : S.transactions.filter(x => x.date.slice(0, 7) === m && (x.kind === 'income' || x.kind === 'expense') && (x.scope || 'personal') !== sc).length;
+  return html`<div class="scope-bar">${seg([['all', '🔀 ' + t('consolidated')], ['personal', '👤 ' + t('personal')], ['business', '💼 ' + t('business')]], sc, 'setScope')}
+    ${hidden ? html`<button class="scope-hint" data-act="setScope" data-id="all">${t('scope_hidden', { n: hidden })}</button>` : ''}</div>`;
+};
 const scopeChip = () => html`<button class="chip" data-act="cycleScope">${scope() === 'personal' ? '👤 ' + t('personal') : scope() === 'business' ? '💼 ' + t('business') : '🔀 ' + t('consolidated')}</button>`;
 
 export function renderMoney() {
-  const head = html`<header class="top"><div><p class="eyebrow">${fmtDate(today())}</p><h1>${t('money')}</h1></div><div class="top-a">${scopeChip()}<button class="icon-btn" data-act="toggleHide" aria-pressed="${!!settings().hideAmounts}" aria-label="${t('hide_amounts')}">${settings().hideAmounts ? '🙈' : '👁️'}</button></div></header>${sectionNav()}`;
+  const head = html`<header class="top"><div><p class="eyebrow">${fmtDate(today())}</p><h1>${t('money')}</h1></div><div class="top-a"><button class="icon-btn" data-act="toggleHide" aria-pressed="${!!settings().hideAmounts}" aria-label="${t('hide_amounts')}">${settings().hideAmounts ? '🙈' : '👁️'}</button></div></header>${scopeBar()}${sectionNav()}`;
   const tab = ctx.ui.moneyTab;
   return html`${head}${tab === 'overview' ? overview() : tab === 'transactions' ? transactions() : tab === 'reports' ? reports() : tab === 'budgets' ? budgetsTab() : accountsTab()}`;
 }

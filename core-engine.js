@@ -157,8 +157,9 @@ export function dailySeries(state, from, to, scope, today) {
 
 // ---------- budgets ----------
 export function budgetRange(b, today, weekStart = 1) {
-  if (b.period === 'custom') return { from: b.start, to: b.end };
-  const key = { daily: 'today', weekly: 'week', monthly: 'month', yearly: 'year' }[b.period];
+  if (b.period === 'custom' && b.start && b.end) return { from: b.start, to: b.end };
+  if (b.period === 'custom' && !(b.start && b.end)) return periodRange('month', today, { weekStart });
+  const key = { daily: 'today', weekly: 'week', monthly: 'month', yearly: 'year' }[b.period] || 'month'; // damaged record → treat as monthly
   return periodRange(key, today, { weekStart });
 }
 export function budgetStatus(state, b, today, weekStart = 1) {

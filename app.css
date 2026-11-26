@@ -135,3 +135,5 @@ html[data-wall] .preview{background:transparent}
 .steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45}.steps .link{display:inline;min-height:0;font-size:14px}
 .code-in{min-height:84px;padding:10px 12px;font:13px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
 .sync-ok{display:flex;align-items:center;gap:12px}.sync-dot{width:12px;height:12px;border-radius:50%;background:var(--good);flex:none}.sync-dot.syncing{background:var(--c4);animation:pulse 1s infinite}.sync-dot.error{background:var(--bad)}.sync-dot.offline{background:var(--text2)}
+
+.scope-bar{display:flex;flex-direction:column;gap:6px}.scope-hint{align-self:flex-start;font-size:13px;color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);padding:6px 12px;border-radius:99px;font-weight:600}

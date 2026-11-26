@@ -135,3 +135,17 @@ export function exportTxRows(state, txs, lang) {
 }
 
 export const parseAmount = str => { const v = parseFloat(String(str ?? '').replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c)).replace(/[,฿\s]/g, '')); return Number.isFinite(v) && v > 0 ? Math.round(v * 100) : null; };
+
+/** Fix records damaged by older versions (e.g. a budget saved with an empty period). Returns how many were fixed. */
+export function repairData(store) {
+  const S = store.state, fixes = [];
+  const ok = (v, list, d) => list.includes(v) ? v : d;
+  const fix = (col, x, patch) => { const y = { ...x, ...patch }; if (JSON.stringify(y) !== JSON.stringify(x)) fixes.push([col, y]); };
+  for (const b of S.budgets) fix('budgets', b, { period: ok(b.period, ['daily', 'weekly', 'monthly', 'yearly', 'custom'], 'monthly'), scope: ok(b.scope, ['personal', 'business', 'all'], 'personal'), ...(b.period === 'custom' && !(b.start && b.end) ? { period: 'monthly' } : {}) });
+  for (const r of S.recurring) fix('recurring', r, { freq: ok(r.freq, ['daily', 'weekly', 'monthly', 'yearly'], 'monthly') });
+  for (const a of S.accounts) if (!a.type) fix('accounts', a, { type: 'cash' });
+  for (const p of S.plan) if (p.repeat === '' || p.repeat == null) fix('plan', p, { repeat: 'none' });
+  for (const c of S.categories) if (c.parentId === '') fix('categories', c, { parentId: null });
+  for (const [col, y] of fixes) store.put(col, y);
+  return fixes.length;
+}
